@@ -1,6 +1,6 @@
 // Guarda a app no telemóvel para funcionar offline.
 // Ao alterar algum ficheiro, muda o número da versão.
-const VERSION = 'kings-v3';
+const VERSION = 'kings-v4';
 const FILES = ['./', 'index.html', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

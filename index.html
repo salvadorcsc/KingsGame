@@ -27,7 +27,7 @@ svg { display:block; width:100%; height:100%; }
 #board { --n:5; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr));
   grid-template-rows:repeat(var(--n),minmax(0,1fr)); width:100%; height:100%;
   touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
-#board:not(:empty) { border-radius:18px; }
+#board:not(:empty) { border-radius:11px; }
 /* Linhas grossas desenhadas por cima, com cantos arredondados. */
 #lines { position:absolute; inset:0; overflow:visible; pointer-events:none; z-index:1; fill:none;
   stroke:#000; stroke-width:4px; stroke-linecap:round; stroke-linejoin:round; }
@@ -51,7 +51,7 @@ svg { display:block; width:100%; height:100%; }
 #message { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center;
   text-align:center; padding:20px; color:#cbd0d8; pointer-events:none; }
 #message:empty { display:none; }
-#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:18px; }
+#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:11px; }
 .actions { display:flex; justify-content:center; gap:16px; }
 .actions button { flex:1; max-width:110px; height:76px; padding:19px; border:0; border-radius:18px; background:var(--panel); }
 .actions button:disabled { opacity:.45; cursor:default; }
@@ -64,13 +64,24 @@ dialog button { display:block; width:100%; margin-top:8px; padding:11px; border:
 #difficulty-dialog { --heat:#59c98a; overflow:hidden; text-align:center; transition:box-shadow .3s; }
 #difficulty-dialog[open] { box-shadow:0 0 34px -6px var(--heat); }
 #difficulty-dialog.danger[open] { animation:shake .45s linear, glow .7s .45s ease-in-out infinite alternate; }
-#fire { display:block; width:100%; height:150px; }
+#heat { padding:0 12px; }
+#flame-track { position:relative; height:112px; margin:0 16px; }
+#flame { position:absolute; bottom:0; width:90px; height:108px; margin-left:-45px; overflow:visible;
+  transform-origin:50% 100%; transform:scale(0); opacity:0; }
+#flame path { stroke-linejoin:round; transform-origin:50px 116px; animation:flicker .42s ease-in-out infinite alternate; }
+#flame .mid { animation-duration:.31s; animation-delay:-.2s; }
+#flame .core { animation-duration:.25s; }
+@keyframes flicker { from { transform:scale(1.03,.95) skewX(-3deg); } to { transform:scale(.97,1.05) skewX(3deg); } }
+@media (prefers-reduced-motion:reduce) { #flame path { animation:none; } }
 #level-name { display:block; font-size:1.6rem; color:var(--heat); margin:4px 0 12px; }
 #slider { -webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0 18px; border-radius:6px;
   background:linear-gradient(90deg,#59c98a,#f2cf4a,#ff8a2a,#ff2d2d); }
 #slider::-webkit-slider-thumb { -webkit-appearance:none; width:32px; height:32px; border-radius:50%;
   background:#fff; border:5px solid var(--heat); cursor:pointer; }
 #slider::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:5px solid var(--heat); }
+#slider:focus-visible { outline:0; }
+#slider:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px rgba(255,255,255,.45); }
+#slider:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px rgba(255,255,255,.45); }
 #play { font-weight:700; }
 @keyframes shake { 0%,100% { translate:0; } 20%,60% { translate:-7px; } 40%,80% { translate:7px; } }
 @keyframes glow { from { box-shadow:0 0 18px -4px #ff2d2d; } to { box-shadow:0 0 55px 4px #ff2d2d; } }
@@ -78,7 +89,7 @@ dl { display:grid; grid-template-columns:1fr auto; gap:10px; margin:0 0 8px; }
 dd { margin:0; font-weight:700; text-align:right; }
 /* Animação de vitória */
 #victory { position:absolute; inset:0; z-index:2; display:none; flex-direction:column; align-items:center;
-  justify-content:center; background:rgba(0,0,0,.72); border-radius:18px; pointer-events:none; overflow:hidden; }
+  justify-content:center; background:rgba(0,0,0,.72); border-radius:11px; pointer-events:none; overflow:hidden; }
 #victory.show { display:flex; animation:fade .25s ease-out; }
 #victory .big { width:38%; color:#fff; animation:pop .6s cubic-bezier(.2,1.6,.4,1) both; }
 #victory strong { font-size:1.8rem; animation:pop .6s .15s cubic-bezier(.2,1.6,.4,1) both; }
@@ -110,9 +121,17 @@ dd { margin:0; font-weight:700; text-align:right; }
 </div>
 <dialog id="difficulty-dialog">
   <h2>Escolhe a dificuldade</h2>
-  <canvas id="fire" width="280" height="150" aria-hidden="true"></canvas>
   <strong id="level-name">Fácil</strong>
-  <input id="slider" type="range" min="0" max="3" step="1" value="0" aria-label="Dificuldade">
+  <div id="heat">
+    <div id="flame-track">
+      <svg id="flame" viewBox="0 0 100 120" aria-hidden="true">
+        <path fill="#f4511e" stroke="#1b0d08" stroke-width="4" d="M50 116C24 116 10 99 12 78C13 62 24 54 25 38C34 44 37 51 38 58C36 36 45 18 62 4C59 24 68 34 76 45C77 40 80 36 85 33C84 46 91 58 90 77C89 101 74 116 50 116Z"/>
+        <path class="mid" fill="#ff9d1f" d="M50 111C33 111 23 99 25 84C26 73 34 68 36 57C43 63 45 68 46 73C45 56 52 45 61 36C61 52 78 65 77 85C76 101 65 111 50 111Z"/>
+        <path class="core" fill="#ffe14d" d="M50 111C40 111 34 104 35 95C36 85 46 80 51 68C54 79 66 85 66 96C66 105 59 111 50 111Z"/>
+      </svg>
+    </div>
+    <input id="slider" type="range" min="0" max="3" step="0.01" value="0" aria-label="Dificuldade">
+  </div>
   <button id="play">Jogar</button>
 </dialog>
 <dialog id="stats-dialog">
@@ -203,7 +222,7 @@ dd { margin:0; font-weight:700; text-align:right; }
     }
     const point=p => p.split(',').map(n => n*100);
     const used=new Set(), edge=(a,b) => [a,b].sort().join('|');
-    const toward=(from,to) => from.map((v,i) => v+Math.sign(to[i]-v)*14);
+    const toward=(from,to) => from.map((v,i) => v+Math.sign(to[i]-v)*9);
     let d='';
     // Primeiro os traços que começam num extremo ou cruzamento, depois os ciclos.
     const starts=[...links.keys()].sort((a,b) => (links.get(a).size===2)-(links.get(b).size===2));
@@ -227,7 +246,7 @@ dd { margin:0; font-weight:700; text-align:right; }
       }
     }
     const lines=document.querySelector('#lines'), full=size*100;
-    const radius=18*full/(board.clientWidth || 340);
+    const radius=11*full/(board.clientWidth || 340);
     lines.setAttribute('viewBox',`0 0 ${full} ${full}`);
     lines.innerHTML=`<path d="${d}"/><rect width="${full}" height="${full}" rx="${radius}"/>`;
   }
@@ -457,47 +476,38 @@ dd { margin:0; font-weight:700; text-align:right; }
 
   document.querySelector('#new-game').addEventListener('click',openPicker);
   const slider=document.querySelector('#slider');
-  const fire=document.querySelector('#fire').getContext('2d');
+  const flame=document.querySelector('#flame');
   const HEAT=['#59c98a','#f2cf4a','#ff8a2a','#ff2d2d'];
-  let flames=[], intensity=0, animating=false;
+  const levelNow = () => Math.round(Number(slider.value));
 
   function showLevel() {
-    const level=Number(slider.value);
+    const value=Number(slider.value), level=levelNow();
+    // A chama segue o botão do slider e cresce com ele.
+    flame.style.left=`${value/3*100}%`;
+    flame.style.transform=`scale(${value ? .3+.7*value/3 : 0})`;
+    flame.style.opacity=Math.min(1,value*2.5);
+    slider.setAttribute('aria-valuetext',Object.values(LEVELS)[level]);
     document.querySelector('#level-name').textContent=Object.values(LEVELS)[level];
     difficultyDialog.style.setProperty('--heat',HEAT[level]);
     difficultyDialog.classList.toggle('danger',level===3);
   }
 
-  function burn() {
-    if (!difficultyDialog.open) { animating=false; flames=[]; return; }
-    intensity+=(Number(slider.value)-intensity)*.08;
-    fire.clearRect(0,0,280,150);
-    fire.globalCompositeOperation='lighter';
-    // Mais alto, mais largo, mais denso e mais vermelho à medida que sobe.
-    for (let i=0;i<1+intensity*4;i++) {
-      flames.push({x:140+(Math.random()-.5)*(40+intensity*45), y:126,
-        vx:(Math.random()-.5)*.6, vy:-(.6+Math.random()*(.5+intensity*.6)),
-        life:1, fade:.018+Math.random()*.018, size:5+Math.random()*(4+intensity*5)});
-    }
-    const hue=intensity<1 ? 145-95*intensity : Math.max(2,50-(intensity-1)*24);
-    flames=flames.filter(f => (f.life-=f.fade)>0);
-    for (const f of flames) {
-      f.x+=f.vx+(140-f.x)*.008; f.y+=f.vy;
-      fire.fillStyle=`hsla(${hue+f.life*f.life*22},95%,55%,${f.life*.24})`;
-      fire.beginPath(); fire.arc(f.x,f.y,f.size*f.life,0,7); fire.fill();
-    }
-    requestAnimationFrame(burn);
-  }
-
   function openPicker() {
     slider.value=Math.max(0,Object.keys(LEVELS).indexOf(difficulty));
     showLevel(); difficultyDialog.showModal();
-    if (!animating) { animating=true; intensity=Number(slider.value); burn(); }
   }
 
   slider.addEventListener('input',showLevel);
+  // Desliza de forma contínua e, ao largar, encaixa no nível mais próximo.
+  slider.addEventListener('change',() => { slider.value=levelNow(); showLevel(); });
+  slider.addEventListener('keydown',event => {
+    const move={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-1,PageUp:1,Home:-3,End:3}[event.key];
+    if (!move) return;
+    event.preventDefault();
+    slider.value=Math.min(3,Math.max(0,levelNow()+move)); showLevel();
+  });
   document.querySelector('#play').addEventListener('click',() => {
-    difficulty=Object.keys(LEVELS)[slider.value];
+    difficulty=Object.keys(LEVELS)[levelNow()];
     difficultyDialog.close();
     newGame();
   });
