@@ -27,7 +27,7 @@ svg { display:block; width:100%; height:100%; }
 #board { --n:5; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr));
   grid-template-rows:repeat(var(--n),minmax(0,1fr)); width:100%; height:100%;
   touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
-#board:not(:empty) { border-radius:11px; }
+#board:not(:empty) { border-radius:6px; }
 /* Linhas grossas desenhadas por cima, com cantos arredondados. */
 #lines { position:absolute; inset:0; overflow:visible; pointer-events:none; z-index:1; fill:none;
   stroke:#000; stroke-width:4px; stroke-linecap:round; stroke-linejoin:round; }
@@ -51,7 +51,7 @@ svg { display:block; width:100%; height:100%; }
 #message { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center;
   text-align:center; padding:20px; color:#cbd0d8; pointer-events:none; }
 #message:empty { display:none; }
-#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:11px; }
+#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:6px; }
 .actions { display:flex; justify-content:center; gap:16px; }
 .actions button { flex:1; max-width:110px; height:76px; padding:19px; border:0; border-radius:18px; background:var(--panel); }
 .actions button:disabled { opacity:.45; cursor:default; }
@@ -64,24 +64,26 @@ dialog button { display:block; width:100%; margin-top:8px; padding:11px; border:
 #difficulty-dialog { --heat:#59c98a; overflow:hidden; text-align:center; transition:box-shadow .3s; }
 #difficulty-dialog[open] { box-shadow:0 0 34px -6px var(--heat); }
 #difficulty-dialog.danger[open] { animation:shake .45s linear, glow .7s .45s ease-in-out infinite alternate; }
-#heat { padding:0 12px; }
-#flame-track { position:relative; height:112px; margin:0 16px; }
-#flame { position:absolute; bottom:0; width:90px; height:108px; margin-left:-45px; overflow:visible;
-  transform-origin:50% 100%; transform:scale(0); opacity:0; }
-#flame path { stroke-linejoin:round; transform-origin:50px 116px; animation:flicker .42s ease-in-out infinite alternate; }
-#flame .mid { animation-duration:.31s; animation-delay:-.2s; }
-#flame .core { animation-duration:.25s; }
-@keyframes flicker { from { transform:scale(1.03,.95) skewX(-3deg); } to { transform:scale(.97,1.05) skewX(3deg); } }
-@media (prefers-reduced-motion:reduce) { #flame path { animation:none; } }
 #level-name { display:block; font-size:1.6rem; color:var(--heat); margin:4px 0 12px; }
-#slider { -webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0 18px; border-radius:6px;
-  background:linear-gradient(90deg,#59c98a,#f2cf4a,#ff8a2a,#ff2d2d); }
-#slider::-webkit-slider-thumb { -webkit-appearance:none; width:32px; height:32px; border-radius:50%;
-  background:#fff; border:5px solid var(--heat); cursor:pointer; }
-#slider::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:5px solid var(--heat); }
-#slider:focus-visible { outline:0; }
-#slider:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px rgba(255,255,255,.45); }
-#slider:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px rgba(255,255,255,.45); }
+#skulls { display:flex; justify-content:center; touch-action:none; user-select:none; -webkit-user-select:none; }
+#skulls button { width:68px; margin:0; padding:4px 6px; background:none; -webkit-touch-callout:none; }
+#skulls button:focus:not(:focus-visible) { outline:0; }
+#skulls svg { height:56px; overflow:visible; pointer-events:none; transition:transform .2s; }
+.bone { fill:#4b5462; transition:fill .2s; }
+.on .bone { fill:#eef1f6; }
+.hole { fill:#222933; }
+.eye { fill:#ff2d2d; opacity:0; transform-box:fill-box; transform-origin:center; transition:opacity .15s;
+  filter:drop-shadow(0 0 4px #ff2d2d); }
+.red .eye { opacity:1; animation:ember .5s ease-in-out infinite alternate; }
+.red svg { transform:scale(1.12); }
+.pop svg { animation:hop .42s cubic-bezier(.3,1.8,.5,1) both; }
+.pop .jaw { animation:chatter .14s .08s 3 alternate ease-in-out; }
+.danger .jaw { animation:chatter .16s infinite alternate ease-in-out; }
+@keyframes hop { 40% { transform:translateY(-9px) rotate(-9deg) scale(1.12); } 70% { transform:rotate(5deg); } }
+@keyframes chatter { to { transform:translateY(5px); } }
+@keyframes ember { to { transform:scale(1.3); } }
+@media (prefers-reduced-motion:reduce) { #skulls * { animation:none !important; } }
+#difficulty-dialog h2 { outline:0; }
 #play { font-weight:700; }
 @keyframes shake { 0%,100% { translate:0; } 20%,60% { translate:-7px; } 40%,80% { translate:7px; } }
 @keyframes glow { from { box-shadow:0 0 18px -4px #ff2d2d; } to { box-shadow:0 0 55px 4px #ff2d2d; } }
@@ -89,7 +91,7 @@ dl { display:grid; grid-template-columns:1fr auto; gap:10px; margin:0 0 8px; }
 dd { margin:0; font-weight:700; text-align:right; }
 /* Animação de vitória */
 #victory { position:absolute; inset:0; z-index:2; display:none; flex-direction:column; align-items:center;
-  justify-content:center; background:rgba(0,0,0,.72); border-radius:11px; pointer-events:none; overflow:hidden; }
+  justify-content:center; background:rgba(0,0,0,.72); border-radius:6px; pointer-events:none; overflow:hidden; }
 #victory.show { display:flex; animation:fade .25s ease-out; }
 #victory .big { width:38%; color:#fff; animation:pop .6s cubic-bezier(.2,1.6,.4,1) both; }
 #victory strong { font-size:1.8rem; animation:pop .6s .15s cubic-bezier(.2,1.6,.4,1) both; }
@@ -120,18 +122,9 @@ dd { margin:0; font-weight:700; text-align:right; }
   <button id="hint" aria-label="Dica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18v-2.5C7 14.300 6 12.500 6 10a6 6 0 0 1 12 0c0 2.500-1 4.300-3 5.500V18ZM9.500 21h5"/></svg></button>
 </div>
 <dialog id="difficulty-dialog">
-  <h2>Escolhe a dificuldade</h2>
+  <h2 tabindex="-1" autofocus>Escolhe a dificuldade</h2>
   <strong id="level-name">Fácil</strong>
-  <div id="heat">
-    <div id="flame-track">
-      <svg id="flame" viewBox="0 0 100 120" aria-hidden="true">
-        <path fill="#f4511e" stroke="#1b0d08" stroke-width="4" d="M50 116C24 116 10 99 12 78C13 62 24 54 25 38C34 44 37 51 38 58C36 36 45 18 62 4C59 24 68 34 76 45C77 40 80 36 85 33C84 46 91 58 90 77C89 101 74 116 50 116Z"/>
-        <path class="mid" fill="#ff9d1f" d="M50 111C33 111 23 99 25 84C26 73 34 68 36 57C43 63 45 68 46 73C45 56 52 45 61 36C61 52 78 65 77 85C76 101 65 111 50 111Z"/>
-        <path class="core" fill="#ffe14d" d="M50 111C40 111 34 104 35 95C36 85 46 80 51 68C54 79 66 85 66 96C66 105 59 111 50 111Z"/>
-      </svg>
-    </div>
-    <input id="slider" type="range" min="0" max="3" step="0.01" value="0" aria-label="Dificuldade">
-  </div>
+  <div id="skulls" role="group" aria-label="Dificuldade"></div>
   <button id="play">Jogar</button>
 </dialog>
 <dialog id="stats-dialog">
@@ -222,7 +215,7 @@ dd { margin:0; font-weight:700; text-align:right; }
     }
     const point=p => p.split(',').map(n => n*100);
     const used=new Set(), edge=(a,b) => [a,b].sort().join('|');
-    const toward=(from,to) => from.map((v,i) => v+Math.sign(to[i]-v)*9);
+    const toward=(from,to) => from.map((v,i) => v+Math.sign(to[i]-v)*5);
     let d='';
     // Primeiro os traços que começam num extremo ou cruzamento, depois os ciclos.
     const starts=[...links.keys()].sort((a,b) => (links.get(a).size===2)-(links.get(b).size===2));
@@ -246,7 +239,7 @@ dd { margin:0; font-weight:700; text-align:right; }
       }
     }
     const lines=document.querySelector('#lines'), full=size*100;
-    const radius=11*full/(board.clientWidth || 340);
+    const radius=6*full/(board.clientWidth || 340);
     lines.setAttribute('viewBox',`0 0 ${full} ${full}`);
     lines.innerHTML=`<path d="${d}"/><rect width="${full}" height="${full}" rx="${radius}"/>`;
   }
@@ -475,39 +468,73 @@ dd { margin:0; font-weight:700; text-align:right; }
   }
 
   document.querySelector('#new-game').addEventListener('click',openPicker);
-  const slider=document.querySelector('#slider');
-  const flame=document.querySelector('#flame');
+  const skullBox=document.querySelector('#skulls');
   const HEAT=['#59c98a','#f2cf4a','#ff8a2a','#ff2d2d'];
-  const levelNow = () => Math.round(Number(slider.value));
+  const SKULL = '<svg viewBox="0 0 64 68" aria-hidden="true"><g class="jaw"><path class="bone" d="M19 44h26v10q0 6-6 6H25q-6 0-6-6Z"/><path class="hole" d="M25 52h2.5v8H25ZM31 52h2v8h-2ZM36.5 52H39v8h-2.5Z"/></g><path class="bone" d="M32 4C16 4 6 15 6 29c0 8 3 13 9 16v4q0 2 2 2h30q2 0 2-2v-4c6-3 9-8 9-16C58 15 48 4 32 4Z"/><ellipse class="hole" cx="21" cy="30" rx="8" ry="8.5"/><ellipse class="hole" cx="43" cy="30" rx="8" ry="8.5"/><path class="hole" d="M32 37l4.5 8h-9Z"/><circle class="eye" cx="21" cy="31" r="4"/><circle class="eye" cx="43" cy="31" r="4"/></svg>';
+  let chosen=0, swipe=null, swiped=false;
+  skullBox.innerHTML=['Fácil','Médio','Difícil'].map(name => `<button type="button" aria-label="${name}">${SKULL}</button>`).join('');
+  const skulls=[...skullBox.children];
 
-  function showLevel() {
-    const value=Number(slider.value), level=levelNow();
-    // A chama segue o botão do slider e cresce com ele.
-    flame.style.left=`${value/3*100}%`;
-    flame.style.transform=`scale(${value ? .3+.7*value/3 : 0})`;
-    flame.style.opacity=Math.min(1,value*2.5);
-    slider.setAttribute('aria-valuetext',Object.values(LEVELS)[level]);
-    document.querySelector('#level-name').textContent=Object.values(LEVELS)[level];
-    difficultyDialog.style.setProperty('--heat',HEAT[level]);
-    difficultyDialog.classList.toggle('danger',level===3);
+  // `red` é o número de caveiras com os olhos vermelhos.
+  function showLevel(red = chosen===3 ? 3 : 0) {
+    document.querySelector('#level-name').textContent=Object.values(LEVELS)[chosen];
+    difficultyDialog.style.setProperty('--heat',HEAT[chosen]);
+    difficultyDialog.classList.toggle('danger',chosen===3);
+    skulls.forEach((skull,i) => {
+      skull.classList.toggle('on',i<=chosen);
+      skull.classList.toggle('red',i<red);
+      skull.setAttribute('aria-pressed',i===Math.min(chosen,2));
+    });
+  }
+  function hop(skull, delay=0) {
+    skull.classList.remove('pop'); void skull.offsetWidth;
+    skull.querySelector('svg').style.animationDelay=`${delay}ms`;
+    skull.classList.add('pop');
+  }
+  function pick(level) {
+    chosen=level; showLevel();
+    skulls.slice(0,level+1).forEach((skull,i) => hop(skull,i*70));
+  }
+  function unleash() {
+    pick(3);
+    if (navigator.vibrate) navigator.vibrate([60,40,120]);
   }
 
+  skulls.forEach((skull,i) => skull.addEventListener('click',event => {
+    // Ignora o clique que o browser dispara no fim de um swipe.
+    if (!(swiped && event.detail)) pick(i);
+  }));
+  // Com o Difícil escolhido, deslizar da 1.ª à 3.ª caveira liberta o Extremo.
+  skullBox.addEventListener('pointerdown',event => {
+    swiped=false;
+    swipe=chosen===2 && event.target===skulls[0] ? {id:event.pointerId, x:event.clientX} : null;
+    if (swipe) skulls[0].setPointerCapture(event.pointerId);
+  });
+  skullBox.addEventListener('pointermove',event => {
+    if (!swipe || event.pointerId!==swipe.id) return;
+    if (!swiped && event.clientX-swipe.x<12) return;
+    swiped=true;
+    const red=skulls.filter((skull,i) => !i || event.clientX>=skull.getBoundingClientRect().left+8).length;
+    skulls.slice(0,red).forEach(skull => { if (!skull.classList.contains('red')) hop(skull); });
+    showLevel(red);
+    if (red===3) { swipe=null; unleash(); }
+  });
+  const endSwipe=() => { if (swipe) { swipe=null; showLevel(); } };
+  skullBox.addEventListener('pointerup',endSwipe);
+  skullBox.addEventListener('pointercancel',endSwipe);
+  // No teclado: seta para a direita na 3.ª caveira, já com o Difícil escolhido.
+  skulls[2].addEventListener('keydown',event => {
+    if (event.key==='ArrowRight' && chosen===2) unleash();
+  });
+
   function openPicker() {
-    slider.value=Math.max(0,Object.keys(LEVELS).indexOf(difficulty));
+    chosen=Math.max(0,Object.keys(LEVELS).indexOf(difficulty));
+    swipe=null; skulls.forEach(skull => skull.classList.remove('pop'));
     showLevel(); difficultyDialog.showModal();
   }
 
-  slider.addEventListener('input',showLevel);
-  // Desliza de forma contínua e, ao largar, encaixa no nível mais próximo.
-  slider.addEventListener('change',() => { slider.value=levelNow(); showLevel(); });
-  slider.addEventListener('keydown',event => {
-    const move={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-1,PageUp:1,Home:-3,End:3}[event.key];
-    if (!move) return;
-    event.preventDefault();
-    slider.value=Math.min(3,Math.max(0,levelNow()+move)); showLevel();
-  });
   document.querySelector('#play').addEventListener('click',() => {
-    difficulty=Object.keys(LEVELS)[levelNow()];
+    difficulty=Object.keys(LEVELS)[chosen];
     difficultyDialog.close();
     newGame();
   });
