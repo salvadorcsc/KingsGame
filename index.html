@@ -18,7 +18,7 @@ button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-colo
 header { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; }
 h1 { grid-column:2; margin:0; text-align:center; }
 #title { background:none; border:0; padding:8px 14px; font-family:Georgia,"Noto Serif",serif;
-  font-size:1.5rem; font-weight:700; letter-spacing:.06em; }
+  font-size:1.2rem; font-weight:700; letter-spacing:.06em; }
 #new-game { grid-column:3; width:44px; height:44px; background:none; border:0; padding:9px; }
 svg { display:block; width:100%; height:100%; }
 #stage { flex:1; display:flex; align-items:center; justify-content:center; padding:16px 0; }
@@ -27,24 +27,31 @@ svg { display:block; width:100%; height:100%; }
 #board { --n:5; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr));
   grid-template-rows:repeat(var(--n),minmax(0,1fr)); width:100%; height:100%;
   touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
-#board:not(:empty) { border:5px solid #000; border-radius:22px; }
+#board:not(:empty) { border-radius:18px; }
+/* Linhas grossas desenhadas por cima, com cantos arredondados. */
+#lines { position:absolute; inset:0; overflow:visible; pointer-events:none; z-index:1; fill:none;
+  stroke:#000; stroke-width:4px; stroke-linecap:round; stroke-linejoin:round; }
+#lines * { vector-effect:non-scaling-stroke; }
+#lines rect { stroke-width:7px; }
 .cell { position:relative; width:100%; height:100%; min-width:0; min-height:0; display:flex;
   align-items:center; justify-content:center; padding:0; margin:0; outline:0; border-radius:0;
-  border:0 solid rgba(0,0,0,.27); color:#fff; touch-action:none; }
+  border:0 solid rgba(0,0,0,.27); color:#111; touch-action:none; }
 .cell:focus-visible { box-shadow:inset 0 0 0 3px #333; }
-/* Peças brancas com contorno escuro, para se verem nas cores claras. */
-.cell .dot { width:25%; aspect-ratio:1; border-radius:50%; background:#fff;
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.55); display:block; }
-.cell .crown { width:66%; height:66%; display:flex;
-  filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px rgba(0,0,0,.8)); }
+.cell .dot { width:20%; aspect-ratio:1; border-radius:50%; background:#111; display:block; }
+.cell .crown { width:66%; height:66%; display:flex; }
+/* Onda que parte do rei: o atraso de cada casa depende da distância. */
+.cell .enter { animation:dot-in .26s cubic-bezier(.3,1.8,.5,1) backwards; }
+.cell .leave { animation:dot-out .2s ease-in forwards; }
+@keyframes dot-in { from { transform:scale(0); opacity:0; } }
+@keyframes dot-out { 40% { transform:scale(1.35); } to { transform:scale(0); opacity:0; } }
 .cell.hint, .cell.wrong { animation:pulse .6s ease-in-out infinite alternate; }
 .cell.hint { --mark:#111; }
 .cell.wrong { --mark:#d3202f; }
 @keyframes pulse { from { box-shadow:inset 0 0 0 2px var(--mark); } to { box-shadow:inset 0 0 0 7px var(--mark); } }
-#message { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+#message { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center;
   text-align:center; padding:20px; color:#cbd0d8; pointer-events:none; }
 #message:empty { display:none; }
-#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:22px; }
+#board:not(:empty) + #message { background:rgba(21,27,35,.8); border-radius:18px; }
 .actions { display:flex; justify-content:center; gap:16px; }
 .actions button { flex:1; max-width:110px; height:76px; padding:19px; border:0; border-radius:18px; background:var(--panel); }
 .actions button:disabled { opacity:.45; cursor:default; }
@@ -53,11 +60,25 @@ dialog { background:#222933; color:var(--ink); border:1px solid #3b434f; border-
 dialog::backdrop { background:rgba(0,0,0,.65); }
 dialog h2 { margin:0 0 14px; font-size:1.2rem; font-family:Georgia,"Noto Serif",serif; }
 dialog button { display:block; width:100%; margin-top:8px; padding:11px; border:0; border-radius:12px; background:var(--panel); }
+/* Escolha da dificuldade */
+#difficulty-dialog { --heat:#59c98a; overflow:hidden; text-align:center; transition:box-shadow .3s; }
+#difficulty-dialog[open] { box-shadow:0 0 34px -6px var(--heat); }
+#difficulty-dialog.danger[open] { animation:shake .45s linear, glow .7s .45s ease-in-out infinite alternate; }
+#fire { display:block; width:100%; height:150px; }
+#level-name { display:block; font-size:1.6rem; color:var(--heat); margin:4px 0 12px; }
+#slider { -webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0 18px; border-radius:6px;
+  background:linear-gradient(90deg,#59c98a,#f2cf4a,#ff8a2a,#ff2d2d); }
+#slider::-webkit-slider-thumb { -webkit-appearance:none; width:32px; height:32px; border-radius:50%;
+  background:#fff; border:5px solid var(--heat); cursor:pointer; }
+#slider::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:5px solid var(--heat); }
+#play { font-weight:700; }
+@keyframes shake { 0%,100% { translate:0; } 20%,60% { translate:-7px; } 40%,80% { translate:7px; } }
+@keyframes glow { from { box-shadow:0 0 18px -4px #ff2d2d; } to { box-shadow:0 0 55px 4px #ff2d2d; } }
 dl { display:grid; grid-template-columns:1fr auto; gap:10px; margin:0 0 8px; }
 dd { margin:0; font-weight:700; text-align:right; }
 /* Animação de vitória */
-#victory { position:absolute; inset:0; display:none; flex-direction:column; align-items:center;
-  justify-content:center; background:rgba(0,0,0,.72); border-radius:22px; pointer-events:none; overflow:hidden; }
+#victory { position:absolute; inset:0; z-index:2; display:none; flex-direction:column; align-items:center;
+  justify-content:center; background:rgba(0,0,0,.72); border-radius:18px; pointer-events:none; overflow:hidden; }
 #victory.show { display:flex; animation:fade .25s ease-out; }
 #victory .big { width:38%; color:#fff; animation:pop .6s cubic-bezier(.2,1.6,.4,1) both; }
 #victory strong { font-size:1.8rem; animation:pop .6s .15s cubic-bezier(.2,1.6,.4,1) both; }
@@ -79,6 +100,7 @@ dd { margin:0; font-weight:700; text-align:right; }
     <div id="board" aria-label="Tabuleiro de jogo"></div>
     <div id="message" role="status" aria-live="polite"></div>
     <div id="victory" aria-live="polite"></div>
+    <svg id="lines" aria-hidden="true"></svg>
   </div>
 </div>
 <div class="actions">
@@ -88,10 +110,10 @@ dd { margin:0; font-weight:700; text-align:right; }
 </div>
 <dialog id="difficulty-dialog">
   <h2>Escolhe a dificuldade</h2>
-  <button data-difficulty="facil">Fácil</button>
-  <button data-difficulty="medio">Médio</button>
-  <button data-difficulty="dificil">Difícil</button>
-  <button data-difficulty="extremo">Extremo</button>
+  <canvas id="fire" width="280" height="150" aria-hidden="true"></canvas>
+  <strong id="level-name">Fácil</strong>
+  <input id="slider" type="range" min="0" max="3" step="1" value="0" aria-label="Dificuldade">
+  <button id="play">Jogar</button>
 </dialog>
 <dialog id="stats-dialog">
   <h2>Níveis concluídos</h2>
@@ -144,7 +166,7 @@ dd { margin:0; font-weight:700; text-align:right; }
 
   function buildBoard(data) {
     size=data.size; regions=data.regions;
-    kings=new Set(); manualDots=new Set(); cells=[];
+    kings=new Set(); manualDots=new Set(); cells=[]; shownKings=new Set();
     pointer=null; lastTap=null; locked=false;
     history=[]; undoButton.disabled=true; solution=solve();
     updateTitle();
@@ -158,18 +180,56 @@ dd { margin:0; font-weight:700; text-align:right; }
         cell.setAttribute('aria-label',`Linha ${r+1}, coluna ${c+1}`);
         const region=regions[r][c];
         cell.style.backgroundColor=colors[region];
-        if (c<size-1) {
-          cell.style.borderRightWidth=regions[r][c+1]!==region ? '4px' : '2px';
-          if (regions[r][c+1]!==region) cell.style.borderRightColor='#000';
-        }
-        if (r<size-1) {
-          cell.style.borderBottomWidth=regions[r+1][c]!==region ? '4px' : '2px';
-          if (regions[r+1][c]!==region) cell.style.borderBottomColor='#000';
-        }
+        if (c<size-1) cell.style.borderRightWidth='2px';
+        if (r<size-1) cell.style.borderBottomWidth='2px';
         board.appendChild(cell); cells.push(cell);
       }
     }
+    drawLines();
     render();
+  }
+
+  // Junta as fronteiras entre regiões em traços contínuos e arredonda as curvas.
+  function drawLines() {
+    const links=new Map(), id=(x,y) => `${x},${y}`;
+    const link=(a,b) => {
+      for (const [p,q] of [[a,b],[b,a]]) { if (!links.has(p)) links.set(p,new Set()); links.get(p).add(q); }
+    };
+    for (let r=0;r<size;r++) {
+      for (let c=0;c<size;c++) {
+        if (c<size-1 && regions[r][c]!==regions[r][c+1]) link(id(c+1,r), id(c+1,r+1));
+        if (r<size-1 && regions[r][c]!==regions[r+1][c]) link(id(c,r+1), id(c+1,r+1));
+      }
+    }
+    const point=p => p.split(',').map(n => n*100);
+    const used=new Set(), edge=(a,b) => [a,b].sort().join('|');
+    const toward=(from,to) => from.map((v,i) => v+Math.sign(to[i]-v)*14);
+    let d='';
+    // Primeiro os traços que começam num extremo ou cruzamento, depois os ciclos.
+    const starts=[...links.keys()].sort((a,b) => (links.get(a).size===2)-(links.get(b).size===2));
+    for (const start of starts) {
+      for (let next of links.get(start)) {
+        if (used.has(edge(start,next))) continue;
+        const path=[start];
+        let current=start;
+        while (next) {
+          used.add(edge(current,next)); path.push(next); current=next;
+          next=links.get(current).size===2 && [...links.get(current)].find(q => !used.has(edge(current,q)));
+        }
+        const points=path.map(point);
+        d+=`M${points[0]}`;
+        for (let i=1;i<points.length-1;i++) {
+          const [a,b,c]=[points[i-1],points[i],points[i+1]];
+          const turns=(a[0]===b[0])!==(b[0]===c[0]);
+          d+=turns ? `L${toward(b,a)}Q${b} ${toward(b,c)}` : `L${b}`;
+        }
+        d+=`L${points[points.length-1]}`;
+      }
+    }
+    const lines=document.querySelector('#lines'), full=size*100;
+    const radius=18*full/(board.clientWidth || 340);
+    lines.setAttribute('viewBox',`0 0 ${full} ${full}`);
+    lines.innerHTML=`<path d="${d}"/><rect width="${full}" height="${full}" rx="${radius}"/>`;
   }
 
   function hideVictory() {
@@ -282,20 +342,34 @@ dd { margin:0; font-weight:700; text-align:right; }
     if (kings.size===size) celebrate();
   }
 
+  let shownKings=new Set();
   function render() {
+    // Reis postos ou retirados desde o último desenho: é deles que parte a onda.
+    const changed=[...kings].filter(p => !shownKings.has(p))
+      .concat([...shownKings].filter(p => !kings.has(p))).map(p => p.split(',').map(Number));
+    shownKings=new Set(kings);
     cells.forEach(cell => {
-      cell.classList.remove('hint','wrong');
       const r=Number(cell.dataset.row), c=Number(cell.dataset.col), pos=key(r,c);
-      cell.replaceChildren();
-      if (kings.has(pos)) {
-        const crown=document.createElement('span');
-        crown.className='crown';
-        crown.innerHTML=CROWN;
-        cell.appendChild(crown);
-      } else if (manualDots.has(pos) || isAutoExcluded(r,c)) {
-        const dot=document.createElement('span');
-        dot.className='dot'; cell.appendChild(dot);
+      cell.classList.remove('hint','wrong');
+      const state=kings.has(pos) ? 'crown' : (manualDots.has(pos) || isAutoExcluded(r,c)) ? 'dot' : '';
+      const before=cell.dataset.state || '';
+      if (state===before) return;
+      cell.dataset.state=state;
+      const distance=changed.length ? Math.min(...changed.map(([kr,kc]) => Math.hypot(r-kr,c-kc))) : 0;
+      const delay=`${Math.max(0,distance-1)*55}ms`;
+      if (!state && before==='dot' && changed.length) {
+        const dot=cell.firstChild;
+        dot.className='dot leave'; dot.style.animationDelay=delay;
+        dot.addEventListener('animationend',() => dot.remove());
+        return;
       }
+      cell.replaceChildren();
+      if (!state) return;
+      const piece=document.createElement('span');
+      piece.className=state;
+      if (state==='crown') piece.innerHTML=CROWN;
+      if (changed.length) { piece.classList.add('enter'); piece.style.animationDelay=delay; }
+      cell.appendChild(piece);
     });
   }
 
@@ -381,16 +455,54 @@ dd { margin:0; font-weight:700; text-align:right; }
     setTimeout(() => { if (myRound===round) newGame(next); }, VICTORY_MS);
   }
 
-  document.querySelector('#new-game').addEventListener('click',() => difficultyDialog.showModal());
-  difficultyDialog.addEventListener('click',event => {
-    const button=event.target.closest('[data-difficulty]');
-    if (button) {
-      difficulty=button.dataset.difficulty;
-      difficultyDialog.close();
-      newGame();
-    } else if (event.target===difficultyDialog && difficulty) {
-      difficultyDialog.close();
+  document.querySelector('#new-game').addEventListener('click',openPicker);
+  const slider=document.querySelector('#slider');
+  const fire=document.querySelector('#fire').getContext('2d');
+  const HEAT=['#59c98a','#f2cf4a','#ff8a2a','#ff2d2d'];
+  let flames=[], intensity=0, animating=false;
+
+  function showLevel() {
+    const level=Number(slider.value);
+    document.querySelector('#level-name').textContent=Object.values(LEVELS)[level];
+    difficultyDialog.style.setProperty('--heat',HEAT[level]);
+    difficultyDialog.classList.toggle('danger',level===3);
+  }
+
+  function burn() {
+    if (!difficultyDialog.open) { animating=false; flames=[]; return; }
+    intensity+=(Number(slider.value)-intensity)*.08;
+    fire.clearRect(0,0,280,150);
+    fire.globalCompositeOperation='lighter';
+    // Mais alto, mais largo, mais denso e mais vermelho à medida que sobe.
+    for (let i=0;i<1+intensity*4;i++) {
+      flames.push({x:140+(Math.random()-.5)*(40+intensity*45), y:126,
+        vx:(Math.random()-.5)*.6, vy:-(.6+Math.random()*(.5+intensity*.6)),
+        life:1, fade:.018+Math.random()*.018, size:5+Math.random()*(4+intensity*5)});
     }
+    const hue=intensity<1 ? 145-95*intensity : Math.max(2,50-(intensity-1)*24);
+    flames=flames.filter(f => (f.life-=f.fade)>0);
+    for (const f of flames) {
+      f.x+=f.vx+(140-f.x)*.008; f.y+=f.vy;
+      fire.fillStyle=`hsla(${hue+f.life*f.life*22},95%,55%,${f.life*.24})`;
+      fire.beginPath(); fire.arc(f.x,f.y,f.size*f.life,0,7); fire.fill();
+    }
+    requestAnimationFrame(burn);
+  }
+
+  function openPicker() {
+    slider.value=Math.max(0,Object.keys(LEVELS).indexOf(difficulty));
+    showLevel(); difficultyDialog.showModal();
+    if (!animating) { animating=true; intensity=Number(slider.value); burn(); }
+  }
+
+  slider.addEventListener('input',showLevel);
+  document.querySelector('#play').addEventListener('click',() => {
+    difficulty=Object.keys(LEVELS)[slider.value];
+    difficultyDialog.close();
+    newGame();
+  });
+  difficultyDialog.addEventListener('click',event => {
+    if (event.target===difficultyDialog && difficulty) difficultyDialog.close();
   });
   // Sem um primeiro jogo, não se pode fechar a escolha de dificuldade.
   difficultyDialog.addEventListener('cancel',event => { if (!difficulty) event.preventDefault(); });
@@ -408,7 +520,7 @@ dd { margin:0; font-weight:700; text-align:right; }
     statsDialog.showModal();
   });
   updateTitle();
-  difficultyDialog.showModal();
+  openPicker();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();
 </script>
